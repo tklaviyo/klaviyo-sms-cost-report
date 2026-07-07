@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klaviyo SMS Report</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231D1E20'/%3E%3Ctext x='16' y='22' font-family='-apple-system,Segoe UI,sans-serif' font-size='18' font-weight='700' fill='%23FFFCF9' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#B1463B">
+<meta name="color-scheme" content="light dark">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    /* Klaviyo brand palette: sienna accent, near-black ink, warm "snow" surfaces */
+    --orange:#B1463B;--orange-dark:#8f3830;
+    --ink:#1D1E20;
+    --bg:#FFFCF9;--bg2:#FAF6F0;--bg3:#F2ECE3;
+    --text:#1D1E20;--text2:#6f6862;--text3:#9c948c;
+    --border:#EBE4DA;--border2:#DBD3C7;
+    --blue-bg:#e9ecf6;--blue:#242D62;--blue-dark:#171d45;
+    --green-bg:#e4f0ee;--green:#1E6463;
+    --amber-bg:#fbeeda;--amber:#8a5a1f;
+    --purple-bg:#f1ebf0;--purple:#744A6E;
+    --coral-bg:#f7e8e5;--coral:#B1463B;
+    --red-bg:#fdeceb;--red:#b91c1c;
+    --radius:8px;--radius-lg:12px;
+    --shadow:0 1px 3px rgba(29,30,32,0.08);
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --orange:#d0705d;--orange-dark:#bd5c49;
+      --ink:#1D1E20;
+      --bg:#1a1714;--bg2:#241f1a;--bg3:#2f2921;
+      --text:#FFFCF9;--text2:#a89f95;--text3:#726a61;
+      --border:#37312a;--border2:#484139;
+      --blue-bg:#1a2044;--blue:#9fbcff;--blue-dark:#c2d4ff;
+      --green-bg:#123230;--green:#6fd6c4;
+      --amber-bg:#2e1f08;--amber:#f0b45e;
+      --purple-bg:#241a28;--purple:#cba9c4;
+      --coral-bg:#301711;--coral:#e08a7c;
+      --red-bg:#2a0a0a;--red:#f87171;
+    }
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+  .container{max-width:1200px;margin:0 auto;padding:0 20px 40px}
+
+  /* NAV */
+  .nav{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--border);margin-bottom:20px;flex-wrap:wrap}
+  .logo{width:32px;height:32px;background:var(--ink);border:1px solid var(--border2);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#FFFCF9;font-weight:700;font-size:15px;flex-shrink:0}
+  .nav-title{font-size:16px;font-weight:600;color:var(--text)}
+  .nav-sub{font-size:12px;color:var(--text2);margin-top:1px}
+  .nav-right{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg);cursor:pointer;font-size:12px;font-weight:500;color:var(--text);text-decoration:none;transition:background 0.15s}
+  .btn:hover{background:var(--bg2)}
+  .btn-primary{background:var(--orange);border-color:var(--orange);color:#fff}
+  .btn-primary:hover{background:var(--orange-dark);border-color:var(--orange-dark)}
+  .btn svg{width:14px;height:14px;flex-shrink:0}
+
+  /* STATUS BAR */
+  .status-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;font-size:12px;color:var(--text2)}
+  .status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0}
+  .status-dot.stale{background:var(--amber)}
+
+  /* ERROR BANNERS */
+  .errors{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+  .error-banner{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:var(--red-bg);border:1px solid var(--red);border-radius:var(--radius);font-size:12px;color:var(--red)}
+  .error-banner strong{display:block;margin-bottom:2px}
+
+  /* PRICING PANEL */
+  .pricing-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:20px}
+  .pricing-panel h3{font-size:14px;font-weight:600;margin-bottom:4px}
+  .pricing-panel p{font-size:12px;color:var(--text2);margin-bottom:16px}
+  .pricing-section{margin-bottom:20px}
+  .pricing-section-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px}
+  .pricing-table{width:100%;border-collapse:collapse}
+  .pricing-table th{text-align:left;font-size:11px;color:var(--text3);padding:4px 8px;border-bottom:1px solid var(--border)}
+  .pricing-table td{padding:5px 8px}
+  .pricing-table input[type=text]{width:70px;font-family:monospace;font-size:12px;padding:4px 6px;border:1px solid var(--border2);border-radius:5px;background:var(--bg);color:var(--text)}
+  .pricing-table input[type=number]{width:130px;font-family:monospace;font-size:12px;padding:4px 6px;border:1px solid var(--border2);border-radius:5px;background:var(--bg);color:var(--text)}
+  .pricing-table button{padding:3px 8px;font-size:11px;border:1px solid var(--border2);border-radius:5px;background:var(--bg);color:var(--text2);cursor:pointer}
+  .pricing-table button:hover{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+  .add-row-btn{margin-top:8px;font-size:12px;padding:5px 10px;border:1px dashed var(--border2);border-radius:var(--radius);background:transparent;color:var(--text2);cursor:pointer;width:100%}
+  .add-row-btn:hover{border-color:var(--orange);color:var(--orange)}
+  .pricing-actions{display:flex;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+  .collapsible-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:8px 0;border-bottom:1px solid var(--border);margin-bottom:10px}
+  .collapsible-header span{font-size:12px;font-weight:600;color:var(--text)}
+  .collapsible-header svg{width:14px;height:14px;color:var(--text2);transition:transform 0.2s}
+  .collapsible-header.open svg{transform:rotate(180deg)}
+
+  /* PRICING MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+  .modal{background:var(--bg);border-radius:var(--radius-lg);max-width:880px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+  .modal-header h3{font-size:16px;font-weight:600}
+  .modal-close{background:none;border:none;cursor:pointer;color:var(--text2);padding:4px;border-radius:6px;display:flex}
+  .modal-close:hover{background:var(--bg2);color:var(--text)}
+  .modal-body{padding:20px 24px}
+  .pricing-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  @media(max-width:640px){.pricing-cols{grid-template-columns:1fr}}
+
+  /* PASTE PRICING */
+  .paste-box{margin-top:10px;border:1px dashed var(--border2);border-radius:var(--radius);padding:10px}
+  .paste-box summary{font-size:12px;color:var(--text2);cursor:pointer;font-weight:500;list-style:none;display:flex;align-items:center;gap:6px}
+  .paste-box summary::-webkit-details-marker{display:none}
+  .paste-box summary svg{width:12px;height:12px;transition:transform 0.2s}
+  .paste-box[open] summary svg{transform:rotate(90deg)}
+  .paste-box textarea{width:100%;margin-top:8px;font-family:monospace;font-size:11px;padding:8px;border:1px solid var(--border2);border-radius:6px;background:var(--bg2);color:var(--text);resize:vertical;min-height:70px}
+  .paste-box .paste-actions{display:flex;gap:6px;margin-top:6px;align-items:center}
+  .paste-box .paste-hint{font-size:10px;color:var(--text3)}
+
+  /* MULTI-SELECT DROPDOWN */
+  .multiselect{position:relative}
+  .multiselect-btn{display:flex;align-items:center;justify-content:space-between;padding:6px 9px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:12px;cursor:pointer;width:100%}
+  .multiselect-btn:focus{outline:none;border-color:var(--orange)}
+  .multiselect-btn svg{width:12px;height:12px;color:var(--text2);flex-shrink:0;margin-left:6px}
+  .multiselect-panel{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:180px;background:var(--bg);border:1px solid var(--border2);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,0.15);z-index:50;max-height:240px;overflow-y:auto;display:none;padding:4px}
+  .multiselect-panel.open{display:block}
+  .multiselect-option{display:flex;align-items:center;gap:9px;padding:7px 9px;font-size:12px;line-height:1.2;cursor:pointer;color:var(--text);border-radius:6px;white-space:nowrap}
+  .multiselect-option:hover{background:var(--bg2)}
+  .multiselect-option input{width:15px;height:15px;flex:0 0 15px;margin:0;cursor:pointer;accent-color:var(--orange)}
+  .multiselect-option span{flex:1}
+  .multiselect-footer{display:flex;justify-content:space-between;padding:7px 10px;margin:4px -4px -4px;border-top:1px solid var(--border);position:sticky;bottom:0;background:var(--bg)}
+  .multiselect-footer button{font-size:11px;color:var(--orange);background:none;border:none;cursor:pointer;padding:2px 4px}
+  .multiselect-footer button:hover{text-decoration:underline}
+
+  /* SUMMARY CARDS */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px}
+  .card-label{font-size:11px;color:var(--text2);font-weight:500;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em}
+  .card-value{font-size:24px;font-weight:600;color:var(--text);line-height:1.2}
+  .card-sub{font-size:11px;color:var(--text3);margin-top:4px}
+
+  /* FILTERS */
+  .filters{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:16px}
+  .filter-row{display:grid;gap:10px;margin-bottom:10px}
+  .filter-row:last-child{margin-bottom:0}
+  .filter-row-1{grid-template-columns:1.8fr 1fr 1fr 1fr 1fr}
+  .filter-row-2{grid-template-columns:1fr 1fr 1fr auto}
+  .filter-group{display:flex;flex-direction:column;gap:4px}
+  .filter-label{font-size:11px;font-weight:500;color:var(--text2)}
+  .filter-group input,.filter-group select{padding:6px 9px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:12px;width:100%}
+  .filter-group input:focus,.filter-group select:focus{outline:none;border-color:var(--orange)}
+
+  /* TABLE */
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-lg)}
+  table{width:100%;border-collapse:collapse;font-size:12px;min-width:780px}
+  thead{background:var(--bg2)}
+  th{text-align:left;padding:10px 12px;font-size:11px;font-weight:600;color:var(--text2);white-space:nowrap;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:0.04em}
+  th.num{text-align:right}
+  td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:var(--bg2)}
+  .mono{font-family:'SF Mono',Consolas,'Courier New',monospace;font-size:11px}
+  .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+  .badge-campaign{background:var(--blue-bg);color:var(--blue)}
+  .badge-flow{background:var(--green-bg);color:var(--green)}
+  .badge-automated{background:var(--amber-bg);color:var(--amber)}
+  .badge-conversation{background:var(--bg3);color:var(--text2)}
+  .badge-acct-0{background:var(--blue-bg);color:var(--blue)}
+  .badge-acct-1{background:var(--green-bg);color:var(--green)}
+  .badge-acct-2{background:var(--purple-bg);color:var(--purple)}
+  .badge-acct-3{background:var(--coral-bg);color:var(--coral)}
+  .badge-acct-4{background:var(--amber-bg);color:var(--amber)}
+  .pill-region{background:var(--bg3);border:1px solid var(--border);padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px}
+  .pill-seg{background:var(--amber-bg);color:var(--amber);padding:2px 7px;border-radius:20px;font-size:11px;font-weight:600}
+  .num{text-align:right}
+  .bold-blue{font-weight:600;color:var(--blue)}
+  .dim{color:var(--text3)}
+  .col-date{width:100px}
+  .col-name{max-width:200px}
+  .col-type{width:130px}
+  .col-acct{width:130px}
+  .col-region{width:70px}
+  .col-segs{width:92px}
+  .col-sent{width:75px}
+  .col-bill{width:80px}
+  .col-cost{width:90px}
+
+  /* PAGINATION */
+  .pagination{display:flex;align-items:center;gap:6px;margin-top:14px;flex-wrap:wrap}
+  .pag-info{font-size:12px;color:var(--text2);flex:1;min-width:150px}
+  .pag-btn{padding:5px 10px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg);cursor:pointer;font-size:12px;color:var(--text)}
+  .pag-btn:hover:not(:disabled){background:var(--bg2)}
+  .pag-btn:disabled{opacity:0.35;cursor:default}
+  .pag-btn.active{background:var(--orange);border-color:var(--orange);color:#fff}
+  .pag-ellipsis{font-size:12px;color:var(--text3);padding:5px 4px}
+
+  /* EMPTY STATE */
+  .empty{text-align:center;padding:48px 20px;color:var(--text2)}
+  .empty svg{width:40px;height:40px;margin:0 auto 12px;display:block;color:var(--text3)}
+  .empty p{font-size:13px}
+
+  @media(max-width:700px){
+    .filter-row-1{grid-template-columns:1fr 1fr}
+    .filter-row-2{grid-template-columns:1fr 1fr}
+    .cards{grid-template-columns:1fr 1fr}
+    .nav-right{width:100%}
+    .pricing-cols{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- NAV -->
+  <div class="nav">
+    <div class="logo">K</div>
+    <div>
+      <div class="nav-title">Klaviyo SMS report</div>
+      <div class="nav-sub" id="nav-sub">Loading&hellip;</div>
+    </div>
+    <div class="nav-right">
+      <a class="btn" href="SETUP.html" target="_blank" rel="noopener" title="Open the setup guide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        Setup guide
+      </a>
+      <button class="btn" id="btn-pricing" onclick="togglePricing()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Pricing
+      </button>
+      <button class="btn btn-primary" onclick="downloadCSV()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar" id="status-bar">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-text">Initialising&hellip;</span>
+  </div>
+
+  <!-- ERRORS -->
+  <div class="errors" id="errors"></div>
+
+  <!-- PRICING MODAL -->
+  <div class="modal-overlay" id="pricing-modal" style="display:none" onclick="if(event.target===this)togglePricing()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Pricing configuration</h3>
+        <button class="modal-close" onclick="togglePricing()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--text2);margin-bottom:16px">Set cost per billable message by region. Global rates apply to all accounts unless overridden.</p>
+
+        <div class="pricing-section">
+          <div class="pricing-section-title">Global rates</div>
+          <table class="pricing-table">
+            <thead><tr><th>Region</th><th>Cost per message</th><th></th></tr></thead>
+            <tbody id="global-pricing-rows"></tbody>
+          </table>
+          <button class="add-row-btn" onclick="addGlobalRow()">+ Add region</button>
+
+          <details class="paste-box">
+            <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg> Paste from spreadsheet</summary>
+            <p class="paste-hint">Paste two columns: region and cost per message. Works with tabs or commas, one pair per line — e.g. copy straight from Excel or Google Sheets.</p>
+            <textarea id="paste-global" placeholder="US	0.012345&#10;CA	0.018000&#10;GB	0.025000"></textarea>
+            <div class="paste-actions">
+              <button class="btn" onclick="parsePastedPricing('paste-global','global-pricing-rows')">Add pasted rows</button>
+              <span class="paste-hint">Adds to existing rows — duplicates by region get overwritten</span>
+            </div>
+          </details>
+        </div>
+
+        <div id="account-overrides"></div>
+
+        <div class="pricing-actions">
+          <button class="btn btn-primary" onclick="applyPricing()">Apply</button>
+          <button class="btn" onclick="resetPricing()">Reset to defaults</button>
+          <button class="btn" onclick="togglePricing()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="cards" id="cards"></div>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <div class="filter-row filter-row-1">
+      <div class="filter-group">
+        <label class="filter-label">Message name</label>
+        <input type="text" id="f-name" placeholder="Search messages…" oninput="applyFilters()">
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Format</label>
+        <select id="f-type" onchange="applyFilters()"><option value="">All formats</option></select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Account</label>
+        <select id="f-acct" onchange="applyFilters()"><option value="">All accounts</option></select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Region</label>
+        <select id="f-region" onchange="applyFilters()"><option value="">All regions</option></select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Segments</label>
+        <div class="multiselect" id="f-segs-wrap">
+          <button type="button" class="multiselect-btn" id="f-segs-btn" onclick="toggleSegsMenu()">
+            <span id="f-segs-label">All segments</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="multiselect-panel" id="f-segs-panel"></div>
+        </div>
+      </div>
+    </div>
+    <div class="filter-row filter-row-2">
+      <div class="filter-group">
+        <label class="filter-label">Date from</label>
+        <input type="date" id="f-from" onchange="applyFilters()">
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Date to</label>
+        <input type="date" id="f-to" onchange="applyFilters()">
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Per page</label>
+        <select id="f-perpage" onchange="goToPage(0)">
+          <option value="25">25 rows</option>
+          <option value="50" selected>50 rows</option>
+          <option value="100">100 rows</option>
+        </select>
+      </div>
+      <div class="filter-group" style="justify-content:flex-end">
+        <label class="filter-label">&nbsp;</label>
+        <button class="btn" onclick="clearFilters()">Clear filters</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-date">Date</th>
+          <th class="col-name">Message name</th>
+          <th class="col-type">Format</th>
+          <th class="col-acct">Account</th>
+          <th class="col-region">Region</th>
+          <th class="col-segs num">Segments</th>
+          <th class="col-sent num">Sent</th>
+          <th class="col-bill num">Billable</th>
+          <th class="col-cost num">Est. cost</th>
+        </tr>
+      </thead>
+      <tbody id="tbl-body"></tbody>
+    </table>
+  </div>
+
+  <!-- PAGINATION -->
+  <div class="pagination" id="pagination"></div>
+
+</div>
+
+<script>
+// ─── DATA INJECT MARKERS (Cowork replaces these two lines only) ──────────
+const META = {/* INJECT_META */};
+const SMS_DATA = [/* INJECT_DATA */];
+
+// ─── PRICING (config saved to sms-pricing-config.json on disk via Apply) ──
+const DEFAULT_PRICING = { global:{US:0.012345,CA:0.018000}, overrides:{} };
+const STORAGE_KEY_PRICING = "sms_pricing";
+const CURRENCY = "$";
+
+function loadPricing(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY_PRICING);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_PRICING));
+}
+
+function savePricing(p){ localStorage.setItem(STORAGE_KEY_PRICING,JSON.stringify(p)); }
+
+function costPerMessage(account,region){
+  const p = loadPricing();
+  const ov = p.overrides?.[account]?.[region];
+  if(ov !== undefined) return ov;
+  return p.global?.[region] ?? 0;
+}
+
+function calcCost(row){ return row.billable * costPerMessage(row.account, row.region); }
+
+// ─── STATE ────────────────────────────────────────────────────────────────
+let allRows = [];
+let filtered = [];
+let currentPage = 0;
+const acctColors = ['badge-acct-0','badge-acct-1','badge-acct-2','badge-acct-3','badge-acct-4'];
+let acctColorMap = {};
+
+// ─── INIT ─────────────────────────────────────────────────────────────────
+function init(){
+  allRows = SMS_DATA.slice().sort((a,b)=>b.date.localeCompare(a.date));
+
+  // Assign account colors
+  const accounts = [...new Set(allRows.map(r=>r.account))];
+  accounts.forEach((a,i)=>{ acctColorMap[a] = acctColors[i % acctColors.length]; });
+
+  // Populate filters
+  populateSelect('f-type', [...new Set(allRows.map(r=>r.format))].sort());
+  populateSelect('f-acct', accounts.sort());
+  populateSelect('f-region', [...new Set(allRows.map(r=>r.region))].sort());
+  populateSegsFilter([...new Set(allRows.map(r=>r.seg))].sort((a,b)=>a-b));
+
+  // Date range defaults
+  const dates = allRows.map(r=>r.date).sort();
+  if(dates.length){
+    document.getElementById('f-from').value = dates[0];
+    document.getElementById('f-to').value = dates[dates.length-1];
+  }
+
+  // Status bar — last updated date + time, with staleness detection
+  const generatedDate = META.generated ? new Date(META.generated) : null;
+  const updatedLabel = generatedDate
+    ? generatedDate.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) + ' at ' +
+      generatedDate.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
+    : 'unknown';
+  const N = META.accounts?.length ?? accounts.length;
+
+  document.getElementById('nav-sub').textContent = `Last 12 months · ${N} account${N!==1?'s':''} · last updated ${updatedLabel}`;
+
+  // Staleness: > 36 hours since last run means the daily schedule likely missed a run
+  let isStale = false;
+  if(generatedDate){
+    const hoursSince = (Date.now() - generatedDate.getTime()) / 36e5;
+    isStale = hoursSince > 36;
+  }
+
+  document.getElementById('status-text').textContent = isStale
+    ? `Last updated ${updatedLabel} — this looks stale. Check Cowork's scheduled task ran.`
+    : `Last updated ${updatedLabel}`;
+  document.getElementById('status-dot').className = isStale ? 'status-dot stale' : 'status-dot';
+
+  buildPricingPanel();
+  applyFilters();
+}
+
+function populateSelect(id, values){
+  const el = document.getElementById(id);
+  values.forEach(v=>{
+    const o = document.createElement('option');
+    o.value = v; o.textContent = v;
+    el.appendChild(o);
+  });
+}
+
+// ─── SEGMENTS MULTI-SELECT ──────────────────────────────────────────────
+let selectedSegs = new Set(); // empty = "all segments"
+let allSegValues = [];
+
+function populateSegsFilter(values){
+  allSegValues = values;
+  const panel = document.getElementById('f-segs-panel');
+  const options = values.map(v=>`
+    <label class="multiselect-option">
+      <input type="checkbox" value="${v}" onchange="onSegToggle(${v}, this.checked)">
+      <span>${v} segment${v!==1?'s':''}</span>
+    </label>`).join('');
+  panel.innerHTML = options + `
+    <div class="multiselect-footer">
+      <button type="button" onclick="segsSelectAll()">Select all</button>
+      <button type="button" onclick="segsClear()">Clear</button>
+    </div>`;
+}
+
+function toggleSegsMenu(){
+  const panel = document.getElementById('f-segs-panel');
+  panel.classList.toggle('open');
+}
+
+// Close the segs dropdown when clicking outside it
+document.addEventListener('click', e=>{
+  const wrap = document.getElementById('f-segs-wrap');
+  if(wrap && !wrap.contains(e.target)){
+    document.getElementById('f-segs-panel').classList.remove('open');
+  }
+});
+
+function onSegToggle(val, checked){
+  if(checked) selectedSegs.add(val);
+  else selectedSegs.delete(val);
+  updateSegsLabel();
+  applyFilters();
+}
+
+function segsSelectAll(){
+  selectedSegs = new Set(allSegValues);
+  document.querySelectorAll('#f-segs-panel input[type=checkbox]').forEach(cb=>cb.checked=true);
+  updateSegsLabel();
+  applyFilters();
+}
+
+function segsClear(){
+  selectedSegs = new Set();
+  document.querySelectorAll('#f-segs-panel input[type=checkbox]').forEach(cb=>cb.checked=false);
+  updateSegsLabel();
+  applyFilters();
+}
+
+function updateSegsLabel(){
+  const label = document.getElementById('f-segs-label');
+  if(selectedSegs.size === 0){
+    label.textContent = 'All segments';
+  } else if(selectedSegs.size === allSegValues.length){
+    label.textContent = 'All segments';
+  } else {
+    const sorted = [...selectedSegs].sort((a,b)=>a-b);
+    label.textContent = sorted.length <= 3
+      ? sorted.join(', ') + ' segment' + (sorted.length!==1?'s':'')
+      : `${sorted.length} segment values`;
+  }
+}
+
+// ─── FILTERS ──────────────────────────────────────────────────────────────
+function applyFilters(){
+  const name = document.getElementById('f-name').value.toLowerCase();
+  const format = document.getElementById('f-type').value;
+  const acct = document.getElementById('f-acct').value;
+  const region = document.getElementById('f-region').value;
+  const from = document.getElementById('f-from').value;
+  const to = document.getElementById('f-to').value;
+
+  filtered = allRows.filter(r=>
+    (!name || r.name.toLowerCase().includes(name)) &&
+    (!format || r.format === format) &&
+    (!acct || r.account === acct) &&
+    (!region || r.region === region) &&
+    (selectedSegs.size === 0 || selectedSegs.has(r.seg)) &&
+    (!from || r.date >= from) &&
+    (!to || r.date <= to)
+  );
+  goToPage(0);
+  updateCards();
+}
+
+function clearFilters(){
+  document.getElementById('f-name').value='';
+  document.getElementById('f-type').value='';
+  document.getElementById('f-acct').value='';
+  document.getElementById('f-region').value='';
+  segsClear();
+  const dates = allRows.map(r=>r.date).sort();
+  if(dates.length){
+    document.getElementById('f-from').value=dates[0];
+    document.getElementById('f-to').value=dates[dates.length-1];
+  }
+  applyFilters();
+}
+
+// ─── SUMMARY CARDS ────────────────────────────────────────────────────────
+function updateCards(){
+  const sent = filtered.reduce((s,r)=>s+r.sent,0);
+  const bill = filtered.reduce((s,r)=>s+r.billable,0);
+  const cost = filtered.reduce((s,r)=>s+calcCost(r),0);
+  const msgs = new Set(filtered.map(r=>r.name)).size;
+  const dates = filtered.map(r=>r.date).sort();
+  const range = dates.length ? `${dates[0]} → ${dates[dates.length-1]}` : '—';
+
+  document.getElementById('cards').innerHTML = `
+    <div class="card"><div class="card-label">Messages sent</div><div class="card-value">${sent.toLocaleString()}</div><div class="card-sub">filtered total</div></div>
+    <div class="card"><div class="card-label">Billable messages</div><div class="card-value">${bill.toLocaleString()}</div><div class="card-sub">sent × segments</div></div>
+    <div class="card"><div class="card-label">Est. cost</div><div class="card-value">${CURRENCY}${cost.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</div><div class="card-sub">at configured rates</div></div>
+    <div class="card"><div class="card-label">Unique messages</div><div class="card-value">${msgs.toLocaleString()}</div><div class="card-sub">distinct names</div></div>
+    <div class="card"><div class="card-label">Date range</div><div class="card-value" style="font-size:13px;padding-top:4px">${range}</div><div class="card-sub">&nbsp;</div></div>
+  `;
+}
+
+// ─── TABLE ────────────────────────────────────────────────────────────────
+function renderTable(){
+  const perPage = parseInt(document.getElementById('f-perpage').value);
+  const start = currentPage * perPage;
+  const pageRows = filtered.slice(start, start + perPage);
+
+  if(!pageRows.length){
+    document.getElementById('tbl-body').innerHTML =
+      `<tr><td colspan="9"><div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <p>No rows match the current filters.</p>
+      </div></td></tr>`;
+    renderPagination(0, perPage);
+    return;
+  }
+
+  // Format badges are assigned dynamically since Message Format values
+  // aren't a fixed enum (could be SMS, MMS, RCS, or others Klaviyo adds).
+  // Same color palette as account badges, picked deterministically by value.
+  const formatColorClasses = ['badge-acct-0','badge-acct-1','badge-acct-2','badge-acct-3','badge-acct-4'];
+  const formatColorMap = {};
+  function formatBadgeClass(fmt){
+    if(!(fmt in formatColorMap)){
+      const idx = Object.keys(formatColorMap).length % formatColorClasses.length;
+      formatColorMap[fmt] = formatColorClasses[idx];
+    }
+    return formatColorMap[fmt];
+  }
+
+  document.getElementById('tbl-body').innerHTML = pageRows.map(r=>{
+    const cost = calcCost(r);
+    const costStr = cost > 0
+      ? `${CURRENCY}${cost.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`
+      : `<span class="dim">—</span>`;
+    const billStr = r.billable > r.sent
+      ? `<span class="bold-blue">${r.billable.toLocaleString()}</span>`
+      : r.billable.toLocaleString();
+    const segStr = r.seg > 1
+      ? `<span class="pill-seg">${r.seg}</span>`
+      : r.seg;
+    return `<tr>
+      <td class="col-date mono">${r.date}</td>
+      <td class="col-name" title="${r.name.replace(/"/g,'&quot;')}" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${r.name}</td>
+      <td class="col-type"><span class="badge ${formatBadgeClass(r.format)}">${r.format}</span></td>
+      <td class="col-acct"><span class="badge ${acctColorMap[r.account]||'badge-acct-0'}">${r.account}</span></td>
+      <td class="col-region"><span class="pill-region">${r.region}</span></td>
+      <td class="col-segs num">${segStr}</td>
+      <td class="col-sent num">${r.sent.toLocaleString()}</td>
+      <td class="col-bill num">${billStr}</td>
+      <td class="col-cost num">${costStr}</td>
+    </tr>`;
+  }).join('');
+
+  renderPagination(filtered.length, perPage);
+}
+
+// ─── PAGINATION ───────────────────────────────────────────────────────────
+function goToPage(p){
+  currentPage = p;
+  renderTable();
+}
+
+function renderPagination(total, perPage){
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
+  const start = currentPage * perPage + 1;
+  const end = Math.min((currentPage+1)*perPage, total);
+  const el = document.getElementById('pagination');
+
+  let html = `<span class="pag-info">Showing ${total?start:0}–${end} of ${total.toLocaleString()} rows</span>`;
+
+  if(totalPages > 1){
+    html += `<button class="pag-btn" onclick="goToPage(${currentPage-1})" ${currentPage===0?'disabled':''}>← Prev</button>`;
+
+    const pages = smartPages(currentPage, totalPages);
+    let prev = null;
+    pages.forEach(p=>{
+      if(prev!==null && p-prev>1) html+=`<span class="pag-ellipsis">…</span>`;
+      html+=`<button class="pag-btn${p===currentPage?' active':''}" onclick="goToPage(${p})">${p+1}</button>`;
+      prev=p;
+    });
+
+    html += `<button class="pag-btn" onclick="goToPage(${currentPage+1})" ${currentPage>=totalPages-1?'disabled':''}>Next →</button>`;
+  }
+
+  el.innerHTML = html;
+}
+
+function smartPages(current, total){
+  if(total<=7) return Array.from({length:total},(_,i)=>i);
+  const s=new Set([0,1,total-2,total-1,current-1,current,current+1].filter(p=>p>=0&&p<total));
+  return [...s].sort((a,b)=>a-b);
+}
+
+// ─── PRICING PANEL ────────────────────────────────────────────────────────
+let pricingOpen = false;
+
+function togglePricing(){
+  pricingOpen = !pricingOpen;
+  const modal = document.getElementById('pricing-modal');
+  modal.style.display = pricingOpen ? 'flex' : 'none';
+  document.body.style.overflow = pricingOpen ? 'hidden' : '';
+  if(pricingOpen) buildPricingPanel();
+}
+
+function buildPricingPanel(){
+  const p = loadPricing();
+  // Global rows
+  const gbody = document.getElementById('global-pricing-rows');
+  gbody.innerHTML = '';
+  Object.entries(p.global||{}).forEach(([region,cost])=>addGlobalRowData(region,cost));
+
+  // Account overrides
+  const accounts = [...new Set(allRows.map(r=>r.account))].sort();
+  const ovEl = document.getElementById('account-overrides');
+  ovEl.innerHTML = '';
+  if(accounts.length){
+    const header = document.createElement('div');
+    header.className='pricing-section-title';
+    header.style.marginTop='16px';
+    header.textContent='Per-account overrides (optional)';
+    ovEl.appendChild(header);
+    const hint = document.createElement('p');
+    hint.style.cssText='font-size:11px;color:var(--text3);margin-bottom:12px';
+    hint.textContent='Override rates for a specific account. Leave empty to use global rates.';
+    ovEl.appendChild(hint);
+
+    accounts.forEach(acct=>{
+      const slug = acct.toLowerCase().replace(/\s+/g,'_');
+      const sec = document.createElement('div');
+      sec.className='pricing-section';
+      sec.style.cssText='border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px';
+      const hdr = document.createElement('div');
+      hdr.className='collapsible-header';
+      hdr.innerHTML=`<span>${acct}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`;
+      const body = document.createElement('div');
+      body.id=`override-body-${slug}`;
+      body.style.display='none';
+
+      hdr.onclick=()=>{
+        const open = body.style.display!=='none';
+        body.style.display = open ? 'none' : 'block';
+        hdr.classList.toggle('open',!open);
+      };
+
+      const tbl = document.createElement('table');
+      tbl.className='pricing-table';
+      tbl.innerHTML='<thead><tr><th>Region</th><th>Cost per message</th><th></th></tr></thead>';
+      const tbody = document.createElement('tbody');
+      tbody.id=`override-rows-${slug}`;
+      tbl.appendChild(tbody);
+
+      const ovData = p.overrides?.[acct]||{};
+      Object.entries(ovData).forEach(([region,cost])=>addOverrideRowData(slug,region,cost));
+
+      const addBtn = document.createElement('button');
+      addBtn.className='add-row-btn';
+      addBtn.textContent=`+ Add override for ${acct}`;
+      addBtn.onclick=()=>addOverrideRowData(slug,'','');
+
+      const pasteBox = document.createElement('details');
+      pasteBox.className='paste-box';
+      pasteBox.innerHTML = `
+        <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg> Paste from spreadsheet</summary>
+        <p class="paste-hint">Paste region + cost pairs for ${acct} only.</p>
+        <textarea id="paste-override-${slug}" placeholder="US&#9;0.010000&#10;CA&#9;0.016000"></textarea>
+        <div class="paste-actions">
+          <button class="btn" onclick="parsePastedPricing('paste-override-${slug}','override-rows-${slug}')">Add pasted rows</button>
+        </div>`;
+
+      body.appendChild(tbl);
+      body.appendChild(addBtn);
+      body.appendChild(pasteBox);
+      sec.appendChild(hdr);
+      sec.appendChild(body);
+      ovEl.appendChild(sec);
+    });
+  }
+}
+
+function addGlobalRow(){ addGlobalRowData('',''); }
+
+function addGlobalRowData(region,cost){
+  const tr = document.createElement('tr');
+  tr.innerHTML=`<td><input type="text" value="${region}" placeholder="US" style="text-transform:uppercase" maxlength="5"></td>
+    <td><input type="number" value="${cost?Number(cost).toFixed(6):''}" step="0.000001" min="0" placeholder="0.000000"></td>
+    <td><button onclick="this.closest('tr').remove()">×</button></td>`;
+  document.getElementById('global-pricing-rows').appendChild(tr);
+}
+
+function addOverrideRowData(slug,region,cost){
+  const tbody = document.getElementById(`override-rows-${slug}`);
+  if(!tbody) return;
+  const tr = document.createElement('tr');
+  tr.innerHTML=`<td><input type="text" value="${region}" placeholder="US" style="text-transform:uppercase" maxlength="5"></td>
+    <td><input type="number" value="${cost?Number(cost).toFixed(6):''}" step="0.000001" min="0" placeholder="0.000000"></td>
+    <td><button onclick="this.closest('tr').remove()">×</button></td>`;
+  tbody.appendChild(tr);
+}
+
+// ─── PASTE PRICING FROM SPREADSHEET ────────────────────────────────────────
+// Accepts pasted text with one region+cost pair per line, separated by tab,
+// comma, or multiple spaces — matching how Excel/Sheets copies cells.
+function parsePastedPricing(textareaId, tbodyId){
+  const textarea = document.getElementById(textareaId);
+  const raw = textarea.value.trim();
+  if(!raw) return;
+
+  const tbody = document.getElementById(tbodyId);
+  const existing = {};
+  tbody.querySelectorAll('tr').forEach(tr=>{
+    const inputs = tr.querySelectorAll('input');
+    const r = inputs[0].value.trim().toUpperCase();
+    if(r) existing[r] = tr;
+  });
+
+  let added = 0, skipped = 0;
+  raw.split('\n').forEach(line=>{
+    line = line.trim();
+    if(!line) return;
+    // Split on tab, comma, or 2+ spaces
+    const parts = line.split(/\t|,|\s{2,}/).map(s=>s.trim()).filter(Boolean);
+    if(parts.length < 2){
+      // fallback: single space split if nothing else worked
+      const fallback = line.split(/\s+/).map(s=>s.trim()).filter(Boolean);
+      if(fallback.length >= 2) parts.length = 0, parts.push(...fallback);
+    }
+    if(parts.length < 2){ skipped++; return; }
+
+    const region = parts[0].toUpperCase().replace(/[^A-Z]/g,'');
+    const cost = parseFloat(parts[1].replace(/[^0-9.]/g,''));
+    if(!region || isNaN(cost)){ skipped++; return; }
+
+    if(existing[region]){
+      // Update existing row's cost
+      existing[region].querySelectorAll('input')[1].value = cost.toFixed(6);
+    } else {
+      const tr = document.createElement('tr');
+      tr.innerHTML=`<td><input type="text" value="${region}" placeholder="US" style="text-transform:uppercase" maxlength="5"></td>
+        <td><input type="number" value="${cost.toFixed(6)}" step="0.000001" min="0" placeholder="0.000000"></td>
+        <td><button onclick="this.closest('tr').remove()">×</button></td>`;
+      tbody.appendChild(tr);
+      existing[region] = tr;
+    }
+    added++;
+  });
+
+  textarea.value = '';
+  if(skipped > 0){
+    alert(`Added/updated ${added} region${added!==1?'s':''}. Skipped ${skipped} line${skipped!==1?'s':''} that didn't parse — expected "REGION  COST" per line.`);
+  }
+}
+
+function applyPricing(){
+  const p = { global:{}, overrides:{} };
+
+  // Global
+  document.querySelectorAll('#global-pricing-rows tr').forEach(tr=>{
+    const inputs = tr.querySelectorAll('input');
+    const r = inputs[0].value.trim().toUpperCase();
+    const c = parseFloat(inputs[1].value);
+    if(r && !isNaN(c)) p.global[r] = c;
+  });
+
+  // Overrides
+  const accounts = [...new Set(allRows.map(r=>r.account))];
+  accounts.forEach(acct=>{
+    const slug = acct.toLowerCase().replace(/\s+/g,'_');
+    const tbody = document.getElementById(`override-rows-${slug}`);
+    if(!tbody) return;
+    const rows = {};
+    tbody.querySelectorAll('tr').forEach(tr=>{
+      const inputs = tr.querySelectorAll('input');
+      const r = inputs[0].value.trim().toUpperCase();
+      const c = parseFloat(inputs[1].value);
+      if(r && !isNaN(c)) rows[r] = c;
+    });
+    if(Object.keys(rows).length) p.overrides[acct] = rows;
+  });
+
+  savePricing(p);
+  updateCards();
+  renderTable();
+  togglePricing();
+}
+
+function resetPricing(){
+  savePricing(JSON.parse(JSON.stringify(DEFAULT_PRICING)));
+  buildPricingPanel();
+  updateCards();
+  renderTable();
+}
+
+// ─── CSV DOWNLOAD ─────────────────────────────────────────────────────────
+function downloadCSV(){
+  const rows = [['Date','Message Name','Format','Account','Region','Segments','Sent','Billable','Est. Cost']];
+  filtered.forEach(r=>{
+    const cost = calcCost(r).toFixed(6);
+    rows.push([r.date,`"${r.name.replace(/"/g,'""')}"`,r.format,r.account,r.region,r.seg,r.sent,r.billable,cost]);
+  });
+  const csv = '\uFEFF' + rows.map(r=>r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = `klaviyo-sms-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ─── START ────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape' && pricingOpen) togglePricing();
+});
+
+init();
+</script>
+</body>
+</html>

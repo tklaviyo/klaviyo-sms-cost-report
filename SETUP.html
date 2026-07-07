@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klaviyo SMS Report — Setup Guide</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231D1E20'/%3E%3Ctext x='16' y='22' font-family='-apple-system,Segoe UI,sans-serif' font-size='18' font-weight='700' fill='%23FFFCF9' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#1D1E20">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Klaviyo brand palette — matches the dashboard */
+  --orange:#B1463B;--orange-light:#f7e8e5;--orange-mid:#e8cec7;
+  --ink:#1D1E20;
+  --bg:#FFFCF9;--bg2:#FAF6F0;--bg3:#F2ECE3;
+  --text:#1D1E20;--text2:#6f6862;--text3:#9c948c;
+  --border:#EBE4DA;--border2:#DBD3C7;
+  --green:#1E6463;--green-bg:#e4f0ee;
+  --blue:#242D62;--blue-bg:#e9ecf6;
+  --amber:#8a5a1f;--amber-bg:#fbeeda;
+  --red:#b91c1c;--red-bg:#fdeceb;
+  --purple:#744A6E;--purple-bg:#f1ebf0;
+  --radius:8px;--radius-lg:14px;--radius-xl:20px;
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;background:var(--bg3);color:var(--text);font-size:15px;line-height:1.6}
+
+/* HEADER */
+.header{background:var(--ink);padding:48px 24px 40px;text-align:center;position:relative;overflow:hidden}
+.header::after{content:'';position:absolute;bottom:-30px;left:0;right:0;height:60px;background:var(--bg3);border-radius:50% 50% 0 0 / 100% 100% 0 0}
+.logo-wrap{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:16px}
+.logo{width:44px;height:44px;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff}
+.header h1{font-size:26px;font-weight:700;color:#fff;margin-bottom:8px}
+.header p{font-size:15px;color:rgba(255,255,255,0.85);max-width:480px;margin:0 auto}
+
+/* LAYOUT */
+.page{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+
+/* WHAT YOU GET */
+.files-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:40px}
+.file-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;display:flex;gap:14px;align-items:flex-start}
+.file-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.file-icon.orange{background:var(--orange-light);border:1px solid var(--orange-mid)}
+.file-icon.blue{background:var(--blue-bg)}
+.file-icon.green{background:var(--green-bg)}
+.file-icon.purple{background:var(--purple-bg)}
+.file-card h4{font-size:13px;font-weight:600;margin-bottom:3px}
+.file-card p{font-size:12px;color:var(--text2)}
+.file-card code{font-size:11px;font-family:monospace;background:var(--bg3);padding:1px 5px;border-radius:4px;color:var(--text2)}
+
+/* PREREQS */
+.prereq-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:40px}
+.prereq{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;display:flex;gap:12px;align-items:center}
+.prereq-icon{font-size:20px;flex-shrink:0}
+.prereq h4{font-size:13px;font-weight:600;margin-bottom:2px}
+.prereq p{font-size:12px;color:var(--text2)}
+.prereq a{color:var(--orange);text-decoration:none}
+.prereq a:hover{text-decoration:underline}
+
+/* SECTION HEADING */
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--orange);margin-bottom:6px}
+.section-title{font-size:20px;font-weight:700;color:var(--text);margin-bottom:6px}
+.section-desc{font-size:14px;color:var(--text2);margin-bottom:24px;max-width:600px}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:0;margin-bottom:40px;position:relative}
+.steps::before{content:'';position:absolute;left:22px;top:22px;bottom:22px;width:2px;background:var(--border);z-index:0}
+.step{display:flex;gap:16px;align-items:flex-start;position:relative;z-index:1}
+.step+.step{margin-top:16px}
+.step-num{width:44px;height:44px;border-radius:50%;background:var(--bg);border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--text2);flex-shrink:0}
+.step.done .step-num{background:var(--green);border-color:var(--green);color:#fff}
+.step.active .step-num{background:var(--orange);border-color:var(--orange);color:#fff}
+.step-body{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;flex:1;margin-bottom:0}
+.step-body h3{font-size:15px;font-weight:600;margin-bottom:6px}
+.step-body p{font-size:13px;color:var(--text2);margin-bottom:10px}
+.step-body p:last-child{margin-bottom:0}
+.step-body ol,.step-body ul{padding-left:18px;font-size:13px;color:var(--text2)}
+.step-body ol li,.step-body ul li{margin-bottom:5px}
+.step-body code{font-family:monospace;font-size:12px;background:var(--bg3);padding:2px 6px;border-radius:4px;color:var(--text)}
+.step-body .cmd{display:block;background:var(--text);color:#f0f0ec;font-family:monospace;font-size:13px;padding:10px 14px;border-radius:var(--radius);margin:10px 0}
+.step-body .tip{background:var(--blue-bg);border:1px solid #b5d4f4;border-radius:var(--radius);padding:10px 14px;font-size:12px;color:var(--blue);margin-top:10px}
+.step-body .warn{background:var(--amber-bg);border:1px solid #fac775;border-radius:var(--radius);padding:10px 14px;font-size:12px;color:var(--amber);margin-top:10px}
+.step-body .success{background:var(--green-bg);border:1px solid #9fe1cb;border-radius:var(--radius);padding:10px 14px;font-size:12px;color:var(--green);margin-top:10px}
+strong{font-weight:600}
+
+/* DAILY USE TABLE */
+.use-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:40px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.use-table th{text-align:left;padding:11px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text2);background:var(--bg2);border-bottom:1px solid var(--border)}
+.use-table td{padding:11px 16px;border-bottom:1px solid var(--border);color:var(--text2)}
+.use-table tr:last-child td{border-bottom:none}
+.use-table td:first-child{font-weight:500;color:var(--text);width:220px}
+.use-table code{font-family:monospace;font-size:11px;background:var(--bg3);padding:2px 6px;border-radius:4px;color:var(--text)}
+
+/* TROUBLESHOOTING */
+.trouble-list{display:flex;flex-direction:column;gap:10px;margin-bottom:40px}
+.trouble{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.trouble-header{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;user-select:none}
+.trouble-header:hover{background:var(--bg2)}
+.trouble-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0}
+.trouble-header span{font-size:13px;font-weight:500;flex:1}
+.trouble-header svg{width:16px;height:16px;color:var(--text3);transition:transform 0.2s;flex-shrink:0}
+.trouble-body{padding:0 16px 14px;font-size:13px;color:var(--text2);display:none;border-top:1px solid var(--border)}
+.trouble-body p{padding-top:12px}
+.trouble-body code{font-family:monospace;font-size:11px;background:var(--bg3);padding:2px 6px;border-radius:4px;color:var(--text)}
+.trouble.open .trouble-header svg{transform:rotate(180deg)}
+.trouble.open .trouble-body{display:block}
+
+/* FILE TREE */
+.file-tree{background:var(--text);color:#f0f0ec;border-radius:var(--radius-lg);padding:20px 24px;font-family:monospace;font-size:13px;line-height:1.8;margin-bottom:40px}
+.file-tree .comment{color:#6b8a6b}
+.file-tree .highlight{color:#FFA43E}
+
+/* FOOTER */
+.footer{text-align:center;padding:32px 20px;border-top:1px solid var(--border);margin-top:20px}
+.footer p{font-size:12px;color:var(--text3)}
+.footer strong{color:var(--text2)}
+
+/* NAV PILLS */
+.nav-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px}
+.nav-pill{padding:6px 14px;border:1px solid var(--border2);border-radius:20px;font-size:12px;font-weight:500;color:var(--text2);text-decoration:none;background:var(--bg)}
+.nav-pill:hover{background:var(--orange-light);border-color:var(--orange);color:var(--orange)}
+
+/* DIVIDER */
+.divider{border:none;border-top:1px solid var(--border);margin:40px 0}
+
+@media(max-width:620px){
+  .files-grid{grid-template-columns:1fr}
+  .prereq-list{grid-template-columns:1fr}
+  .steps::before{left:19px}
+  .step-num{width:38px;height:38px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-wrap">
+    <div class="logo">K</div>
+  </div>
+  <h1>Klaviyo SMS report — setup guide</h1>
+  <p>A live SMS cost dashboard that refreshes every morning automatically. Set it up once, open a bookmark daily.</p>
+</div>
+
+<div class="page">
+
+  <!-- QUICK NAV -->
+  <div class="nav-pills">
+    <a class="nav-pill" href="#whats-in-box">What's in the box</a>
+    <a class="nav-pill" href="#prereqs">Before you start</a>
+    <a class="nav-pill" href="#setup">Setup steps</a>
+    <a class="nav-pill" href="#daily">Daily use</a>
+    <a class="nav-pill" href="#new-account">Adding accounts</a>
+    <a class="nav-pill" href="#troubleshooting">Troubleshooting</a>
+    <a class="nav-pill" href="#file-ref">File reference</a>
+  </div>
+
+  <!-- WHAT'S IN THE BOX -->
+  <div id="whats-in-box">
+    <div class="section-label">Package contents</div>
+    <div class="section-title">What's in the box</div>
+    <div class="section-desc">Four files inside a folder called <code>klaviyo-sms-report</code>. This whole folder gets connected to Cowork in Step 2 — so keep it intact, don't move individual files out of it.</div>
+
+    <div class="files-grid">
+      <div class="file-card">
+        <div class="file-icon orange">📋</div>
+        <div>
+          <h4>This file</h4>
+          <p>The setup guide you're reading now.</p>
+          <code>SETUP.html</code>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon blue">🧠</div>
+        <div>
+          <h4>The skill</h4>
+          <p>Teaches Claude how to query Klaviyo, process data, and inject it into the dashboard. Install once.</p>
+          <code>klaviyo-sms-report-skill.md</code>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon green">📊</div>
+        <div>
+          <h4>The dashboard template</h4>
+          <p>Pre-built interactive dashboard. Cowork injects your real data into it each run — fast targeted update, not a full rebuild.</p>
+          <code>klaviyo-sms-report.html</code>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon purple">⏰</div>
+        <div>
+          <h4>The Cowork prompt</h4>
+          <p>The prompt you paste into Cowork to schedule the daily refresh. Copy, paste, schedule.</p>
+          <code>klaviyo-sms-report-cowork-prompt.md</code>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--text2);margin-top:4px">Cowork also creates these files automatically on first run:</p>
+    <div class="files-grid" style="margin-top:10px">
+      <div class="file-card">
+        <div class="file-icon orange">💰</div>
+        <div>
+          <h4>Pricing config</h4>
+          <p>Your SMS rates per region. Edit via the dashboard UI or directly in any text editor. Persists across every run.</p>
+          <code>config/sms-pricing-config.json</code>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon blue">🗄️</div>
+        <div>
+          <h4>Data cache</h4>
+          <p>12 months of merged SMS data across all accounts. Updated each run — never re-fetched from scratch unless you ask.</p>
+          <code>config/sms-data-cache.json</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- BEFORE YOU START -->
+  <div id="prereqs">
+    <div class="section-label">Prerequisites</div>
+    <div class="section-title">Before you start</div>
+    <div class="section-desc">Make sure you have these four things ready before following the setup steps.</div>
+
+    <div class="prereq-list">
+      <div class="prereq">
+        <div class="prereq-icon">💻</div>
+        <div>
+          <h4>Claude Desktop</h4>
+          <p>Download and install from <a href="https://claude.com/download" target="_blank">claude.com/download</a></p>
+        </div>
+      </div>
+      <div class="prereq">
+        <div class="prereq-icon">💳</div>
+        <div>
+          <h4>Paid Claude plan</h4>
+          <p>Pro, Max, Team, or Enterprise. Required for Cowork and scheduled tasks.</p>
+        </div>
+      </div>
+      <div class="prereq">
+        <div class="prereq-icon">🔗</div>
+        <div>
+          <h4>Klaviyo account access</h4>
+          <p>Owner, Admin, or Manager role on each Klaviyo account you want to connect.</p>
+        </div>
+      </div>
+      <div class="prereq">
+        <div class="prereq-icon">💰</div>
+        <div>
+          <h4>SMS cost per message</h4>
+          <p>Your per-message rate by region, e.g. US: <code>0.012345</code>. Check your Klaviyo billing.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SETUP STEPS -->
+  <div id="setup">
+    <div class="section-label">Installation</div>
+    <div class="section-title">Setup steps</div>
+    <div class="section-desc">Follow these seven steps in order. The whole process takes about 15–20 minutes, including approving permissions on the first run.</div>
+
+    <div class="steps">
+
+      <!-- STEP 1 -->
+      <div class="step active">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>Connect your Klaviyo accounts (custom connector)</h3>
+          <p>Each Klaviyo account is added as a <strong>custom connector</strong> in Claude — this is the recommended method when connecting several Klaviyo accounts, since each one gets its own named connector. Repeat the steps below once for every Klaviyo account you want to report on.</p>
+          <ol>
+            <li>Log in to the Klaviyo account you'd like to connect</li>
+            <li>In Claude, go to <strong>Settings → Connectors</strong></li>
+            <li>Click <strong>Add custom connector</strong></li>
+            <li>Enter the connector details:
+              <ul>
+                <li><strong>Name:</strong> <code>Klaviyo - Your Account Name</code> (e.g. <code>Klaviyo - Acme Co</code>) — include the account name so each connector is distinguishable</li>
+                <li><strong>Remote MCP server URL:</strong> <code>https://mcp.klaviyo.com/mcp</code></li>
+              </ul>
+            </li>
+            <li>Click <strong>Add</strong></li>
+            <li>Next to the new connector, click <strong>Connect</strong></li>
+            <li>Review the Claude access prompt and click <strong>Approve</strong></li>
+            <li>Review the Klaviyo permissions and click <strong>Allow</strong></li>
+            <li>Repeat steps 2–9 for each additional Klaviyo account</li>
+          </ol>
+          <div class="warn">
+            ⚠️ The connector name must start with <code>Klaviyo - </code> (including the space and dash). The skill detects accounts by this exact pattern — a connector named anything else won't be picked up automatically.
+          </div>
+          <div class="warn">
+            ⚠️ Custom connectors require a Claude Pro, Max, Team, or Enterprise plan, and you need the Owner, Admin, or Manager role on the Klaviyo account you're connecting.
+          </div>
+          <div class="tip">
+            💡 In each new Claude chat, click <strong>+ → Connectors</strong> and make sure only the relevant Klaviyo connector(s) are enabled for that conversation.
+          </div>
+          <div class="tip">
+            📖 Full official instructions: <a href="https://developers.klaviyo.com/en/docs/klaviyo_mcp_server#custom-connector-recommended-for-connecting-to-several-klaviyo-accounts" target="_blank">Klaviyo MCP server docs — Custom Connector</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Connect the klaviyo-sms-report folder to Cowork</h3>
+          <p>Cowork can only read and write inside folders you explicitly connect — it cannot save files to arbitrary locations on your computer. Connect the <code>klaviyo-sms-report</code> folder from this package so Cowork can write the dashboard, CSVs, and config files directly into it.</p>
+          <ol>
+            <li>Unzip this package somewhere convenient, e.g. your Documents folder</li>
+            <li>Open <strong>Claude Desktop → Cowork tab</strong></li>
+            <li>Look for the folder connection option (usually a prompt the first time you start a task, or under <strong>Connect a folder / Add project folder</strong>)</li>
+            <li>Browse to and select the <code>klaviyo-sms-report</code> folder you unzipped</li>
+            <li>Confirm the connection</li>
+          </ol>
+          <div class="tip">
+            ✅ Once connected, Cowork can read and write <code>klaviyo-sms-report.html</code>, the <code>config/</code> folder, and the <code>reports/</code> folder directly — no extra prompts needed for each file.
+          </div>
+          <div class="warn">
+            ⚠️ If you move or rename the folder after connecting it, you'll need to reconnect it in Cowork.
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Install the skill</h3>
+          <p>The skill file tells Claude how to run the report. Upload it once via the Claude Desktop customize menu and it's available in every conversation.</p>
+          <ol>
+            <li>Open <strong>Claude Desktop</strong></li>
+            <li>Click <strong>Customize</strong> in the sidebar</li>
+            <li>Go to <strong>Skills</strong></li>
+            <li>Click the <strong>+</strong> button</li>
+            <li>Select <strong>Create skill</strong></li>
+            <li>Click <strong>Upload skill</strong> and select <code>klaviyo-sms-report-skill.md</code></li>
+            <li>Save — the skill is now active</li>
+          </ol>
+          <div class="tip">
+            ✅ Test it worked: open a new Claude chat and say "Run SMS report". Claude should start querying your connected accounts.
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h3>Run the first full fetch and approve permissions</h3>
+          <p>The first run fetches <strong>364 days of history</strong> per account. This run involves more approval prompts than usual — Claude will ask permission for each Klaviyo connector and each file it writes the first time. This is normal and only happens once per connector and file.</p>
+          <ol>
+            <li>Open <strong>Claude Desktop → Cowork tab</strong> (with the klaviyo-sms-report folder connected from Step 2)</li>
+            <li>Start a new task</li>
+            <li>Type and send:</li>
+          </ol>
+          <code class="cmd">Run full SMS refresh</code>
+          <p>Claude will discover your accounts, look up their SMS metric IDs, fetch 364 days of data, and save the files into your connected <code>klaviyo-sms-report</code> folder.</p>
+          <div class="warn">
+            ⚠️ <strong>Expect several approval prompts on this first run</strong> — one for each Klaviyo connector being used, and possibly one for writing files into the connected folder. Click <strong>Allow</strong> / <strong>Approve</strong> on each. These approvals are remembered, so future scheduled runs won't ask again.
+          </div>
+          <div class="tip">
+            💡 You do <strong>not</strong> need to grant screen recording, accessibility, or automation permissions to Claude Desktop for this skill — it only needs Klaviyo connector access and folder write access. If macOS or Windows prompts for anything beyond that, it's unrelated to this skill.
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h3>Configure pricing</h3>
+          <p>Open the dashboard and enter your SMS costs per region. Pricing is saved to a JSON file in the connected folder — it's used automatically in every future run and CSV export, with no manual steps.</p>
+          <ol>
+            <li>Open <code>klaviyo-sms-report.html</code> (inside your connected folder) in your browser</li>
+            <li>Click <strong>Pricing</strong> in the top nav</li>
+            <li>Under <strong>Global rates</strong>, add a row per region:
+              <ul>
+                <li>Region: <code>US</code> &nbsp;→&nbsp; Cost: <code>0.012345</code></li>
+                <li>Region: <code>CA</code> &nbsp;→&nbsp; Cost: <code>0.018000</code></li>
+                <li>Add more rows for any other regions in your data</li>
+              </ul>
+            </li>
+            <li>To set <strong>different rates per account</strong>, expand the override section for that account and add rows there — these take precedence over global rates</li>
+            <li>Click <strong>Apply</strong></li>
+          </ol>
+          <div class="tip">💡 Have your rates in a spreadsheet already? Click <strong>Paste from spreadsheet</strong> under Global rates (or under an account override), then copy two columns — region and cost — from Excel or Google Sheets and paste directly into the box. It adds a row per region automatically.</div>
+          <div class="tip">✅ Clicking Apply saves your rates to <code>config/sms-pricing-config.json</code> inside the connected folder. Every scheduled run and CSV export uses this file automatically — you never need to re-enter pricing.</div>
+          <div class="tip">💡 You can also edit <code>config/sms-pricing-config.json</code> directly in any text editor if you prefer.</div>
+        </div>
+      </div>
+
+      <!-- STEP 6 -->
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h3>Schedule the daily refresh</h3>
+          <p>This makes the dashboard refresh automatically every morning, with no further approval prompts once it's running.</p>
+          <ol>
+            <li>Open <strong>Claude Desktop → Cowork tab</strong></li>
+            <li>Open <code>klaviyo-sms-report-cowork-prompt.md</code> and copy the prompt inside it</li>
+            <li>Start a new Cowork task and paste the prompt</li>
+            <li>Type <code>/schedule</code> in the chat input</li>
+            <li>Set frequency: <strong>Daily</strong></li>
+            <li>Set time: <strong>08:00</strong> (or your preferred time)</li>
+            <li>Click <strong>Schedule</strong> to confirm</li>
+          </ol>
+          <div class="warn">
+            ⚠️ Scheduled tasks only run while Claude Desktop is open, you're logged in, and your computer is awake. If your machine is asleep or the app is closed at 08:00, the task runs automatically the next time you open Claude Desktop and it's awake.
+          </div>
+          <div class="success">
+            🎉 Once scheduled, Cowork fetches 30 days of data (under 60 seconds), merges with your 12-month cache, injects fresh data into the dashboard, and saves the CSV with costs included — all into your connected folder, all automatically.
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 7 -->
+      <div class="step">
+        <div class="step-num">7</div>
+        <div class="step-body">
+          <h3>Bookmark the dashboard</h3>
+          <p>The dashboard doesn't open itself after each run — this keeps the setup simple and avoids requesting extra system permissions. Bookmark it once and opening it each morning is a single click.</p>
+          <ol>
+            <li>Open <code>klaviyo-sms-report.html</code> (inside your connected folder) in your browser</li>
+            <li>Bookmark it — <strong>Cmd+D</strong> (Mac) or <strong>Ctrl+D</strong> (Windows)</li>
+            <li>Name it <strong>Klaviyo SMS dashboard</strong></li>
+          </ol>
+          <div class="success">
+            ✅ Setup complete. After each scheduled run, open your bookmark — the dashboard and the dated CSV in <code>reports/</code> will already reflect the latest data with pricing applied.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- DAILY USE -->
+  <div id="daily">
+    <div class="section-label">Reference</div>
+    <div class="section-title">Daily use</div>
+    <div class="section-desc">Everything you'll need day to day.</div>
+
+    <table class="use-table">
+      <thead>
+        <tr><th>Task</th><th>How</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Check if data is current</td><td>Look at the status bar at the top of the dashboard — shows exact last-updated time, turns amber if over 36 hours old</td></tr>
+        <tr><td>View today's data</td><td>Open your bookmarked <code>klaviyo-sms-report.html</code> — it reflects the latest scheduled run</td></tr>
+        <tr><td>Download a CSV</td><td>Already saved automatically to your reports folder as <code>klaviyo-sms-{date}.csv</code> with costs included — no extra steps</td></tr>
+        <tr><td>Change pricing</td><td>Click <strong>Pricing</strong> in the dashboard nav, update rates, click Apply — saves to <code>config/sms-pricing-config.json</code> automatically</td></tr>
+        <tr><td>Force a refresh now</td><td>In Cowork, say <code>Run SMS report now</code></td></tr>
+        <tr><td>Re-fetch 12 months</td><td>In Cowork, say <code>Run full SMS refresh</code></td></tr>
+        <tr><td>View run history</td><td>Open <code>reports/run-log.txt</code> (inside the connected folder)</td></tr>
+        <tr><td>Clear the data cache</td><td>In Cowork, say <code>Clear SMS cache</code> — next run re-fetches 12 months</td></tr>
+        <tr><td>Edit pricing directly</td><td>Open <code>config/sms-pricing-config.json</code> in any text editor — changes apply on the next run</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ADDING A NEW ACCOUNT -->
+  <div id="new-account">
+    <div class="section-label">Accounts</div>
+    <div class="section-title">Adding a new Klaviyo account</div>
+    <div class="section-desc">No skill file edits needed. The skill discovers new accounts automatically.</div>
+
+    <div class="steps" style="margin-bottom:40px">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>Add a custom connector for it</h3>
+          <p>Go to <strong>Settings → Connectors → Add custom connector</strong>. Name it <code>Klaviyo - New Account Name</code> and set the URL to <code>https://mcp.klaviyo.com/mcp</code>. Click Add, then Connect, then approve the access and permissions prompts.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Run the report</h3>
+          <p>In Cowork say <code>Run SMS report now</code>. The skill detects the new account automatically and fetches 364 days for it.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Set pricing for the new account</h3>
+          <p>Open the dashboard, click <strong>Pricing</strong>. A new override section for the account appears automatically. Add rates and click Apply.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- TROUBLESHOOTING -->
+  <div id="troubleshooting">
+    <div class="section-label">Help</div>
+    <div class="section-title">Troubleshooting</div>
+    <div class="section-desc">Click a problem to see the fix.</div>
+
+    <div class="trouble-list">
+
+      <div class="trouble" onclick="toggleTrouble(this)">
+        <div class="trouble-header">
+          <div class="trouble-dot"></div>
+          <span>Dashboard shows sample data, not my real data</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="trouble-body">
+          <p>The HTML file ships with sample data so you can preview the layout. Run the skill in Cowork first to populate it with your real Klaviyo data. In Cowork say: <code>Run full SMS refresh</code></p>
+        </div>
+      </div>
+
+      <div class="trouble" onclick="toggleTrouble(this)">
+        <div class="trouble-header">
+          <div class="trouble-dot"></div>
+          <span>Cowork says it can't save the files / write to the folder</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="trouble-body">
+          <p>This means the <code>klaviyo-sms-report</code> folder hasn't been connected to Cowork yet, or the connection was lost (e.g. you moved or renamed the folder). Go back to Step 2 and connect the folder again. Cowork can only read and write inside folders you've explicitly connected — it cannot save to arbitrary paths like <code>~/Documents/...</code> on its own.</p>
+        </div>
+      </div>
+
+      <div class="trouble" onclick="toggleTrouble(this)">
+        <div class="trouble-header">
+          <div class="trouble-dot"></div>
+          <span>I'm getting a lot of approval prompts on the first run</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="trouble-body">
+          <p>This is expected on the very first run. Claude asks for permission once per Klaviyo connector and for folder access — click <strong>Allow</strong> / <strong>Approve</strong> on each. These approvals are remembered, so the daily scheduled runs after this won't prompt you again. You should <strong>not</strong> need to grant screen recording, accessibility, or automation permissions for this skill — if you're asked for those, it's unrelated to the SMS report and you can decline.</p>
+        </div>
+      </div>
+
+      <div class="trouble" onclick="toggleTrouble(this)">
+        <div class="trouble-header">
+          <div class="trouble-dot"></div>
+          <span>Scheduled task didn't run this morning</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="trouble-body">
+          <p>Scheduled tasks only run while Claude Desktop is open, you're logged in, and your computer is awake. If your machine was asleep or the app was closed at the scheduled time, the task runs automatically the next time you open Claude Desktop. Check the Scheduled tasks sidebar for run history and any error messages.</p>
+        </div>
+      </div>
+
+      <div class="trouble" onclick="toggleTrouble(this)">
+        <div class="trouble-header">
+          <div class="trouble-dot"></div>
+          <span>The status bar says the data looks stale</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="trouble-body">
+          <p>The dashboard shows a "last updated" timestamp in the status bar. If more than 36 hours have passed since the last successful run, it turns amber and flags the data as potentially stale. This usually means your computer was asleep or Claude Desktop was closed when the scheduled task was due to run. Open Claude Desktop and check the Scheduled tasks sidebar — the task should catch up automatically, or you can say <code>Run SMS report now</code> in the Cowork task to force an immediate update.</p>
+        </div>
+      </div>
+
+      <div class="trouble" onclick="toggleTrouble(this)">
+        <div class="trouble-header">
+          <div class="trouble-dot"></div>
+          <span>A Klaviyo account doesn't appear in the report</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="trouble-body">
+          <p>Check that the connector is named exactly <code>Klaviyo - Account Name</code> in Claude Settings → Connectors. The skill matches on this pattern — if the name is different it won't be detected. Rename it if needed, then say <code>Run SMS report now</code> in Cowork.</p>
+        </div>
+      </div>
+
+      <div class="trouble" onclick="toggleTrouble(this)">
+        <div class="trouble-header">
+          <div class="trouble-dot"></div>
+          <span>SMS metric not found for an account</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="trouble-body">
+          <p>The skill looks for a metric named <code>Relayed SMS</code>, <code>SMS Sent</code>, <code>Sent SMS</code>, or <code>SMS Relayed</code>. Check your Klaviyo account under Settings → Metrics to confirm the exact name. If it's named something different, let your implementer know and they can update the skill file.</p>
+        </div>
+      </div>
+
+      <div class="trouble" onclick="toggleTrouble(this)">
+        <div class="trouble-header">
+          <div class="trouble-dot"></div>
+          <span>Est. cost shows $0.00 or a dash for some rows</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="trouble-body">
+          <p>A dash (—) means no rate has been configured for that region. Open the dashboard, click <strong>Pricing</strong>, and add a rate for the missing region. Click Apply and costs will calculate immediately.</p>
+        </div>
+      </div>
+
+      <div class="trouble" onclick="toggleTrouble(this)">
+        <div class="trouble-header">
+          <div class="trouble-dot"></div>
+          <span>Billable count is higher than sent — is that right?</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="trouble-body">
+          <p>Yes — this is correct. Billable = sent × segments. Long messages that exceed one SMS segment are counted as multiple billable messages even though they're sent as one. Check the <strong>Segs</strong> column — amber pills indicate multi-segment messages. This is standard Klaviyo billing behaviour.</p>
+        </div>
+      </div>
+
+      <div class="trouble" onclick="toggleTrouble(this)">
+        <div class="trouble-header">
+          <div class="trouble-dot"></div>
+          <span>The report stopped working after reconnecting a Klaviyo account</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="trouble-body">
+          <p>Reconnecting an account can change the metric IDs. Clear the cache to force a fresh lookup. In Cowork say: <code>Clear SMS cache</code> — then say <code>Run full SMS refresh</code> to rebuild everything from scratch.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- FILE REFERENCE -->
+  <div id="file-ref">
+    <div class="section-label">Reference</div>
+    <div class="section-title">File reference</div>
+    <div class="section-desc">Where everything lives inside the folder you connected to Cowork.</div>
+
+    <div class="file-tree">
+      <div>klaviyo-sms-report/  <span class="comment">← the folder you connect to Cowork in Step 2</span></div>
+      <div>├── <span class="highlight">klaviyo-sms-report.html</span>      <span class="comment">← bookmark this</span></div>
+      <div>├── klaviyo-sms-report-skill.md         <span class="comment">← upload via Customize → Skills (Step 3)</span></div>
+      <div>├── klaviyo-sms-report-cowork-prompt.md <span class="comment">← copy into Cowork (Step 6)</span></div>
+      <div>├── SETUP.html                          <span class="comment">← this guide</span></div>
+      <div>├── config/</div>
+      <div>│   ├── <span class="highlight">sms-pricing-config.json</span>  <span class="comment">← your rates — edit via dashboard or text editor</span></div>
+      <div>│   ├── sms-data-cache.json          <span class="comment">← 12-month merged data cache</span></div>
+      <div>│   └── sms-metric-ids.json          <span class="comment">← cached metric IDs (never re-queried)</span></div>
+      <div>└── reports/</div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;├── klaviyo-sms-report-2026-06-18.html  <span class="comment">← dated archive (last 12 kept)</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;├── klaviyo-sms-2026-06-18.csv           <span class="comment">← dated CSV with costs (last 90 kept)</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;└── run-log.txt                          <span class="comment">← one line per run with stats + status</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p>Built with <strong>Claude Desktop</strong> + <strong>Cowork</strong> + <strong>Klaviyo MCP connector</strong></p>
+  <p style="margin-top:6px">For support, clear the SMS cache in Cowork and re-run the full refresh.</p>
+</div>
+
+<script>
+function toggleTrouble(el){
+  el.classList.toggle('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+#!/bin/sh
+# Safety net: block commits that would leak account-specific data.
+# Install once with:  cp scripts/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+
+fail=0
+
+# 1) Block known account/data files, but allow the .gitkeep placeholders.
+blocked=$(git diff --cached --name-only | grep -E \
+  '^klaviyo-sms-report\.html$|^config/sms-data-cache\.json$|^config/sms-metric-ids\.json$|^config/sms-pricing-config\.json$|^reports/' \
+  | grep -vE '^reports/\.gitkeep$')
+if [ -n "$blocked" ]; then
+  echo "❌ Blocked: these files contain account-specific data and must not be committed:"
+  echo "$blocked" | sed 's/^/   - /'
+  fail=1
+fi
+
+# 2) Scan ONLY staged HTML/CSV for injected data, so this script and the docs
+#    (which mention these field names) never trigger a false positive.
+if git diff --cached -U0 -- '*.html' '*.csv' | grep -Eq '"seg":|"billable":|const SMS_DATA = \[\{'; then
+  echo "❌ Blocked: staged HTML/CSV looks like it contains injected SMS data."
+  echo "   Edit klaviyo-sms-report.template.html (placeholders only), not the live dashboard."
+  fail=1
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo ""
+  echo "Nothing was committed. Unstage the offending files and try again."
+  exit 1
+fi
+exit 0

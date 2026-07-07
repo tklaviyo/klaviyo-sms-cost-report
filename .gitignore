@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Live dashboard — generated per user from the template, contains account data
+klaviyo-sms-report.html
+
+# Account-specific data & caches (regenerated per user on each run)
+config/sms-data-cache.json
+config/sms-metric-ids.json
+config/sms-pricing-config.json
+config/test.txt
+
+# Generated reports & archives (contain account data)
+reports/*
+
+# ── Keep these tracked despite the rules above ──
+!klaviyo-sms-report.template.html
+!config/sms-pricing-config.example.json
+!reports/.gitkeep
+!config/.gitkeep
