@@ -128,6 +128,8 @@
   .card-label{font-size:11px;color:var(--text2);font-weight:500;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em}
   .card-value{font-size:24px;font-weight:600;color:var(--text);line-height:1.2}
   .card-sub{font-size:11px;color:var(--text3);margin-top:4px}
+  .range-line{font-size:14px;font-weight:600;color:var(--text);line-height:1.6}
+  .range-line .range-lbl{display:inline-block;min-width:38px;color:var(--text3);font-weight:500;font-size:12px}
 
   /* FILTERS */
   .filters{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:16px}
@@ -559,14 +561,16 @@ function updateCards(){
   const cost = filtered.reduce((s,r)=>s+calcCost(r),0);
   const msgs = new Set(filtered.map(r=>r.name)).size;
   const dates = filtered.map(r=>r.date).sort();
-  const range = dates.length ? `${dates[0]} → ${dates[dates.length-1]}` : '—';
+  const range = dates.length
+    ? `<div class="range-line"><span class="range-lbl">From</span>${dates[0]}</div><div class="range-line"><span class="range-lbl">To</span>${dates[dates.length-1]}</div>`
+    : '—';
 
   document.getElementById('cards').innerHTML = `
     <div class="card"><div class="card-label">Messages sent</div><div class="card-value">${sent.toLocaleString()}</div><div class="card-sub">filtered total</div></div>
     <div class="card"><div class="card-label">Billable messages</div><div class="card-value">${bill.toLocaleString()}</div><div class="card-sub">sent × segments</div></div>
     <div class="card"><div class="card-label">Est. cost</div><div class="card-value">${CURRENCY}${cost.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</div><div class="card-sub">at configured rates</div></div>
     <div class="card"><div class="card-label">Unique messages</div><div class="card-value">${msgs.toLocaleString()}</div><div class="card-sub">distinct names</div></div>
-    <div class="card"><div class="card-label">Date range</div><div class="card-value" style="font-size:13px;padding-top:4px">${range}</div><div class="card-sub">&nbsp;</div></div>
+    <div class="card"><div class="card-label">Date range</div><div class="card-value" style="padding-top:2px">${range}</div><div class="card-sub">&nbsp;</div></div>
   `;
 }
 

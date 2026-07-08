@@ -120,6 +120,14 @@ strong{font-weight:600}
 .nav-pill{padding:6px 14px;border:1px solid var(--border2);border-radius:20px;font-size:12px;font-weight:500;color:var(--text2);text-decoration:none;background:var(--bg)}
 .nav-pill:hover{background:var(--orange-light);border-color:var(--orange);color:var(--orange)}
 
+/* COPYABLE FIELDS */
+.copy-field{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:2px 4px 2px 8px;max-width:100%;vertical-align:middle}
+.copy-field code{background:none;padding:0;font-family:monospace;font-size:12px;color:var(--text);word-break:break-all}
+.copy-btn{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;border:1px solid var(--border2);background:var(--bg);color:var(--text2);border-radius:4px;padding:2px 7px;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s}
+.copy-btn:hover{border-color:var(--orange);color:var(--orange);background:var(--orange-light)}
+.copy-btn.copied{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+.copy-btn svg{width:12px;height:12px}
+
 /* DIVIDER */
 .divider{border:none;border-top:1px solid var(--border);margin:40px 0}
 
@@ -278,8 +286,29 @@ strong{font-weight:600}
             <li>Click <strong>Add custom connector</strong></li>
             <li>Enter the connector details:
               <ul>
-                <li><strong>Name:</strong> <code>Klaviyo - Your Account Name</code> (e.g. <code>Klaviyo - Acme Co</code>) — include the account name so each connector is distinguishable</li>
-                <li><strong>Remote MCP server URL:</strong> <code>https://mcp.klaviyo.com/mcp</code></li>
+                <li><strong>Name:</strong>
+                  <span class="copy-field">
+                    <code>Klaviyo - Your Account Name</code>
+                    <button type="button" class="copy-btn" onclick="copyText(this,'Klaviyo - Your Account Name')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="copy-label">Copy</span></button>
+                  </span>
+                  — paste it in, then replace “Your Account Name” with this account's name (e.g. <code>Klaviyo - Acme Co</code>) so each connector is distinguishable
+                </li>
+                <li style="margin-top:8px"><strong>Remote MCP server URL:</strong>
+                  <span class="copy-field">
+                    <code>https://mcp.klaviyo.com/mcp</code>
+                    <button type="button" class="copy-btn" onclick="copyText(this,'https://mcp.klaviyo.com/mcp')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="copy-label">Copy</span></button>
+                  </span>
+                  <ul style="margin-top:8px">
+                    <li><strong>Connecting more than one Klaviyo account?</strong> Each custom connector must have a <em>unique</em> URL, so add a <code>?company=</code> query parameter (a short unique slug for that account) to the end. Use a different value for every account — for example:
+                      <div style="margin-top:6px">
+                        <span class="copy-field">
+                          <code>https://mcp.klaviyo.com/mcp?company=acme-co</code>
+                          <button type="button" class="copy-btn" onclick="copyText(this,'https://mcp.klaviyo.com/mcp?company=acme-co')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="copy-label">Copy</span></button>
+                        </span>
+                      </div>
+                    </li>
+                  </ul>
+                </li>
               </ul>
             </li>
             <li>Click <strong>Add</strong></li>
@@ -476,7 +505,25 @@ strong{font-weight:600}
         <div class="step-num">1</div>
         <div class="step-body">
           <h3>Add a custom connector for it</h3>
-          <p>Go to <strong>Settings → Connectors → Add custom connector</strong>. Name it <code>Klaviyo - New Account Name</code> and set the URL to <code>https://mcp.klaviyo.com/mcp</code>. Click Add, then Connect, then approve the access and permissions prompts.</p>
+          <p>Go to <strong>Settings → Connectors → Add custom connector</strong>. Click Add, then Connect, then approve the access and permissions prompts.</p>
+          <ul>
+            <li><strong>Name:</strong>
+              <span class="copy-field">
+                <code>Klaviyo - New Account Name</code>
+                <button type="button" class="copy-btn" onclick="copyText(this,'Klaviyo - New Account Name')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="copy-label">Copy</span></button>
+              </span>
+              — replace “New Account Name” with the account's name
+            </li>
+            <li style="margin-top:8px"><strong>Remote MCP server URL:</strong> since you already have other accounts connected, give this one a <em>unique</em> URL with a <code>?company=</code> query parameter:
+              <div style="margin-top:6px">
+                <span class="copy-field">
+                  <code>https://mcp.klaviyo.com/mcp?company=new-account</code>
+                  <button type="button" class="copy-btn" onclick="copyText(this,'https://mcp.klaviyo.com/mcp?company=new-account')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="copy-label">Copy</span></button>
+                </span>
+              </div>
+              Use a slug that's different from your other connectors.
+            </li>
+          </ul>
         </div>
       </div>
       <div class="step">
@@ -655,6 +702,27 @@ strong{font-weight:600}
 <script>
 function toggleTrouble(el){
   el.classList.toggle('open');
+}
+function copyText(btn, text){
+  const done = () => {
+    const label = btn.querySelector('.copy-label');
+    const original = label ? label.textContent : '';
+    btn.classList.add('copied');
+    if(label) label.textContent = 'Copied';
+    setTimeout(() => { btn.classList.remove('copied'); if(label) label.textContent = original || 'Copy'; }, 1500);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch(e){}
+  document.body.removeChild(ta);
 }
 </script>
 </body>
